@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPT Joiner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="app-shell">
+        <section class="hero">
+            <h1>PPT Joiner</h1>
+            <p>Drop a stack of <strong>.pptx</strong> files and get a single presentation back with all slides intact.</p>
+        </section>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flash-messages">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <form class="upload-card" action="{{ url_for('merge') }}" method="post" enctype="multipart/form-data">
+            <label for="ppt-input" class="dropzone" id="dropzone">
+                <input type="file" id="ppt-input" name="files" accept=".pptx" multiple>
+                <div class="dropzone-copy">
+                    <h2>Drag & Drop</h2>
+                    <p>or click to choose up to 20 decks</p>
+                </div>
+            </label>
+            <div class="file-list" id="file-list">
+                <p>No files yet.</p>
+            </div>
+            <button type="submit">Merge Presentations</button>
+        </form>
+
+        <section class="tips">
+            <h3>How it works</h3>
+            <ul>
+                <li>Uploads stay on your machine until you hit Merge.</li>
+                <li>We stitch decks using <code>pptxcompose</code> so formatting stays untouched.</li>
+                <li>Result downloads instantly as <code>merged-presentation.pptx</code>.</li>
+            </ul>
+        </section>
+    </main>
+
+    <script>
+        const input = document.getElementById('ppt-input');
+        const list = document.getElementById('file-list');
+        const dropzone = document.getElementById('dropzone');
+
+        function renderList(files) {
+            if (!files.length) {
+                list.innerHTML = '<p>No files yet.</p>';
+                return;
+            }
+            const items = Array.from(files).map((file, idx) => `<li><span>${idx + 1}.</span> ${file.name}</li>`).join('');
+            list.innerHTML = `<ol>${items}</ol>`;
+        }
+
+        input.addEventListener('change', (event) => {
+            renderList(event.target.files);
+        });
+
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropzone.addEventListener(evt, (event) => {
+                event.preventDefault();
+                dropzone.classList.add('active');
+            });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+            dropzone.addEventListener(evt, (event) => {
+                event.preventDefault();
+                dropzone.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
